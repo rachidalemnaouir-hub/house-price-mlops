@@ -1,0 +1,80 @@
+schema: '2.0'
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+    - path: data/raw/house_data.csv
+      hash: md5
+      md5: 3cc5a18350f463012f40df9800b59924
+      size: 3277
+    - path: src/data/process.py
+      hash: md5
+      md5: e3798f6266dcc2b0059694c0eae19d8d
+      size: 6302
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.raw_path: data/raw/house_data.csv
+        features.target: price
+    outs:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 96d82e0e590c125b5d276a897e7c28be
+      size: 2953
+  features:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 96d82e0e590c125b5d276a897e7c28be
+      size: 2953
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 86d96d22284d78a0356fc4ce7e809788
+      size: 7279
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.features_path: data/processed/features.csv
+        features.categorical:
+        - location
+        - condition
+        features.numerical:
+        - sqft
+        - bedrooms
+        - bathrooms
+        - house_age
+        features.target: price
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 6aa7ad190e80c59b3cf31ff171c5c3db
+      size: 10093
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 075289c942f28015d9f2d93437e19768
+      size: 3795
+  train:
+    cmd: python src/models/train.py
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 6aa7ad190e80c59b3cf31ff171c5c3db
+      size: 10093
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 075289c942f28015d9f2d93437e19768
+      size: 3795
+    - path: src/models/train.py
+      hash: md5
+      md5: 522355506a6cdd995dcbf5570bf00fb3
+      size: 6173
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 9cf4b36f64b8a2434b33e62466959b6c
+      size: 64
+    - path: models/model.pkl
+      hash: md5
+      md5: ef764c7ef3fa5bf27faee2520a932644
+      size: 420481
