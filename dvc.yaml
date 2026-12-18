@@ -35,6 +35,12 @@ stages:
       - src/models/train.py
       - data/processed/features.csv
       - models/preprocessor.pkl
+    params:
+      - train.model
+      - train.random_state
+      - train.random_forest.n_estimators
+      - train.random_forest.max_depth
+      - train.random_forest.min_samples_split
     outs:
       - models/model.pkl:
           cache: true

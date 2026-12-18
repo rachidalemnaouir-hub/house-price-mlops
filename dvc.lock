@@ -69,12 +69,19 @@ stages:
       hash: md5
       md5: 522355506a6cdd995dcbf5570bf00fb3
       size: 6173
+    params:
+      params.yaml:
+        train.model: random_forest
+        train.random_forest.max_depth: 10
+        train.random_forest.min_samples_split: 2
+        train.random_forest.n_estimators: 100
+        train.random_state: 42
     outs:
     - path: metrics.json
       hash: md5
-      md5: 9cf4b36f64b8a2434b33e62466959b6c
-      size: 64
+      md5: 3fdd29dad74df871b18459971f801741
+      size: 65
     - path: models/model.pkl
       hash: md5
-      md5: ef764c7ef3fa5bf27faee2520a932644
-      size: 420481
+      md5: 6b08fe54c852e579b3e83cbcc870bbee
+      size: 843409
