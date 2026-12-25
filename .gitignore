@@ -56,4 +56,7 @@ reports/*.json
 # -------- Logs --------
 *.log
 logs/
-
+mlflow.db
+mlruns/
+.venv/
+__pycache__/
