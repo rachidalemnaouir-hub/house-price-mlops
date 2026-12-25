@@ -11,9 +11,15 @@ jobs:
     name: Run tests
     runs-on: ubuntu-latest
 
+    env:
+      MLFLOW_TRACKING_URI: http://127.0.0.1:5000
+      PYTHONPATH: .
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,6 +32,31 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest
+
+      - name: Configure a DVC remote for testing
+        run: |
+          mkdir -p /tmp/dvc-remote
+          dvc remote add -d -f ci-remote /tmp/dvc-remote
+          dvc remote list
+
+      - name: Validate DVC pipeline
+        run: dvc dag
+
+      - name: Start MLflow tracking server
+        run: |
+          mlflow server --host 127.0.0.1 --port 5000 \
+            --backend-store-uri sqlite:///mlflow-ci.db \
+            --default-artifact-root ./mlartifacts-ci > mlflow.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s http://127.0.0.1:5000/health > /dev/null; then
+              echo "MLflow server is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MLflow server failed to start"
+          cat mlflow.log
+          exit 1
 
       - name: Run tests
         run: pytest tests/ -v
